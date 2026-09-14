@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Rss快捷键映射
 // @namespace    https://github.com/EruditeCat/SimplifyWebsiteForSave/blob/master/RssHotkeyRemap.user.js
-// @version      1.0.11.3
+// @version      1.0.12.0
 // @description  Inoreader和the old reader快捷键映射，利用小键盘区域，方便快速浏览文章
 // @author       EruditePig
 // @match        https://www.inoreader.com/*
@@ -380,7 +380,7 @@ div[id="move_article_list"]
                         evt.preventDefault();
                         evt.stopImmediatePropagation();
                         const titleElem = articleDialogOverlay.querySelector('a.article_title_link');
-                        const title = titleElem ? titleElem.innerText : '';
+                        const title = titleElem ? titleElem.innerText + '\n' + titleElem.href : '';
                         openAiQueryDialog(title);
                         break;
                     case 97: //Numpad1 -> n
@@ -734,7 +734,8 @@ font-size: 14px;
 `;
 
         const textarea = document.createElement('textarea');
-        textarea.value = initialText || '';
+        textarea.value = initialText || ''
+        textarea.value += '\n请用中文回答，';
         textarea.style.cssText = `
 width: 100%;
 height: 160px;
@@ -903,8 +904,42 @@ cursor: pointer;
     });
 
     observeDOM(document.body, function(){
+        const expanded = document.querySelector('div.ar.article_subscribed.ar_showed.article.article_current.article_expanded');
+        if(!expanded) return;
+
         ensureAiQueryButtonInArticleDialog();
+        runArticleFullContentEditorsOnCurrentArticle(expanded);
     });
+
+
+    // 找到当前正在显示中的那一个正文容器（列表展开 or 弹窗），找到就跑回调
+    function runArticleFullContentEditorsOnCurrentArticle(expanded) {
+        const container = expanded.querySelector('div.article_content');
+        if (!container)  return;
+
+        // 处理澎湃新闻微信订阅源
+        if (expanded.getAttribute('data-suid') === '118161453') {
+            // 找 <span>推荐阅读</span>，删父元素及后续兄弟
+            const spans = container.querySelectorAll('span');
+            for (const s of spans) {
+                if (s.children.length === 0 && (s.textContent || '').trim() === '推荐阅读') {
+                    const parent = s.parentElement;
+                    if (parent) {
+                        let next = parent.nextElementSibling;
+                        while (next) {
+                            const after = next.nextElementSibling;
+                            next.remove();
+                            next = after;
+                        }
+                        parent.remove();
+                    }
+                    break;
+                }
+            }
+        }
+
+    }
+    // endregion
 
     // 固定大小的环形缓冲区，用来针对bbs这种论坛有很多重复帖子的情况
     class FixedSizeCache {
@@ -1021,5 +1056,3 @@ cursor: pointer;
     }
 // endregion 监视文章列表变化
 })();
-
-
