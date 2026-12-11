@@ -2,7 +2,7 @@
 // @name            简化网站以存储2
 // @namespace       https://github.com/EruditeCat/SimplifyWebsiteForSave/tree/master
 // @description     重写的简化网站以存储
-// @version         1.1.34.0
+// @version         1.1.34.1
 // @author          EruditePig
 // @include         *
 ///////// @exclude         file://*
@@ -866,7 +866,7 @@
                        -> id:sideBar
                      -> id:footer
             */
-            return window.location.href.search(/.*www\.cnblogs\.com.*/) == 0;
+            return window.location.href.search(/.*www\.cnblogs\.com\/.*\/p\/.*/) == 0;
         }
 
         autoProcessHtml() {
@@ -1358,7 +1358,7 @@
                 Tools.RemoveSiblingsOfMatches(".header > h1"); // 标题上不需要的元素都删了
                 Tools.RemoveMatches(".cell > table > tbody > tr > td:nth-of-type(1)"); // 删除每个回复者的头像
                 Tools.RemoveMatches(".ago"); // 删除每个回复的时间显示
-                document.querySelector("#Main > div:last-of-type")?.remove(); // 删除页尾广告
+                //document.querySelector("#Main > div:last-of-type")?.remove(); // 删除页尾广告
 
                 // 增加楼号
                 let eles = document.querySelectorAll('[id^="r_"]')
